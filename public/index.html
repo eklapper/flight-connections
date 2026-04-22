@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flight Connections</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 16px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      margin-top: 8px;
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+
+    .search-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 520px;
+      margin-bottom: 40px;
+    }
+
+    .inputs {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .field {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #64748b;
+    }
+
+    input[type="text"] {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      color: #f1f5f9;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 12px 16px;
+      text-transform: uppercase;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]::placeholder {
+      color: #334155;
+      font-weight: 400;
+      letter-spacing: 1px;
+    }
+
+    input[type="text"]:focus {
+      border-color: #3b82f6;
+    }
+
+    .arrow {
+      color: #475569;
+      font-size: 1.4rem;
+      padding-bottom: 14px;
+      flex-shrink: 0;
+    }
+
+    button {
+      margin-top: 20px;
+      width: 100%;
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    button:hover { background: #2563eb; }
+    button:disabled { background: #1e3a5f; color: #475569; cursor: not-allowed; }
+
+    .status {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .error {
+      background: #450a0a;
+      border: 1px solid #7f1d1d;
+      border-radius: 10px;
+      color: #fca5a5;
+      font-size: 0.9rem;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      max-width: 800px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .results-wrapper {
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .results-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .count-badge {
+      background: #1e3a5f;
+      color: #93c5fd;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 3px 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    thead tr {
+      background: #0f172a;
+    }
+
+    th {
+      text-align: left;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #64748b;
+      padding: 12px 16px;
+      border-bottom: 1px solid #334155;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #1e293b;
+      transition: background 0.1s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #263347; }
+
+    td {
+      padding: 13px 16px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      vertical-align: middle;
+    }
+
+    .flight-num {
+      font-weight: 700;
+      color: #f1f5f9;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+    }
+
+    .airline {
+      color: #94a3b8;
+      font-size: 0.82rem;
+    }
+
+    .time {
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .status-badge {
+      display: inline-block;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      text-transform: capitalize;
+    }
+
+    .status-scheduled  { background: #1e3a5f; color: #93c5fd; }
+    .status-active     { background: #052e16; color: #86efac; }
+    .status-landed     { background: #1c1917; color: #a8a29e; }
+    .status-cancelled  { background: #450a0a; color: #fca5a5; }
+    .status-diverted   { background: #431407; color: #fdba74; }
+    .status-unknown    { background: #1e293b; color: #64748b; }
+
+    .spinner {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #334155;
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 24px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty {
+      text-align: center;
+      color: #475569;
+      padding: 48px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Flight Connections</h1>
+  <p>Search live flights between two airports by IATA code</p>
+</header>
+
+<div class="search-card">
+  <form id="searchForm">
+    <div class="inputs">
+      <div class="field">
+        <label for="dep">From</label>
+        <input id="dep" type="text" maxlength="3" placeholder="JFK" autocomplete="off" required />
+      </div>
+      <div class="arrow">→</div>
+      <div class="field">
+        <label for="arr">To</label>
+        <input id="arr" type="text" maxlength="3" placeholder="LAX" autocomplete="off" required />
+      </div>
+    </div>
+    <button type="submit" id="searchBtn">Search Flights</button>
+  </form>
+</div>
+
+<div class="spinner" id="spinner"></div>
+<div class="error" id="errorBox" style="display:none"></div>
+
+<div class="results-wrapper" id="resultsWrapper" style="display:none">
+  <div class="results-header">
+    <h2 id="resultsTitle"></h2>
+    <span class="count-badge" id="countBadge"></span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Flight</th>
+        <th>Departure</th>
+        <th>Arrival</th>
+        <th>Date</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="flightBody"></tbody>
+  </table>
+</div>
+
+<script>
+  const form = document.getElementById('searchForm');
+  const btn = document.getElementById('searchBtn');
+  const spinner = document.getElementById('spinner');
+  const errorBox = document.getElementById('errorBox');
+  const resultsWrapper = document.getElementById('resultsWrapper');
+  const resultsTitle = document.getElementById('resultsTitle');
+  const countBadge = document.getElementById('countBadge');
+  const flightBody = document.getElementById('flightBody');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const dep = document.getElementById('dep').value.trim().toUpperCase();
+    const arr = document.getElementById('arr').value.trim().toUpperCase();
+    if (dep.length !== 3 || arr.length !== 3) {
+      showError('Please enter valid 3-letter IATA codes.');
+      return;
+    }
+    await searchFlights(dep, arr);
+  });
+
+  async function searchFlights(dep, arr) {
+    setLoading(true);
+    hideError();
+    resultsWrapper.style.display = 'none';
+
+    try {
+      const res = await fetch(`/api/flights?dep_iata=${dep}&arr_iata=${arr}`);
+      const data = await res.json();
+
+      if (!res.ok) {
+        showError(data.error || 'Unknown error occurred.');
+        return;
+      }
+
+      const flights = data.data || [];
+      renderResults(dep, arr, flights);
+    } catch {
+      showError('Could not connect to server.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function renderResults(dep, arr, flights) {
+    resultsTitle.textContent = `${dep} → ${arr}`;
+    countBadge.textContent = `${flights.length} flight${flights.length !== 1 ? 's' : ''}`;
+
+    if (flights.length === 0) {
+      flightBody.innerHTML = `<tr><td colspan="5" class="empty">No flights found for this route.</td></tr>`;
+    } else {
+      flightBody.innerHTML = flights.map(f => {
+        const flightNum = f.flight?.iata || f.flight?.icao || '—';
+        const airline = f.airline?.name || '—';
+        const depSched = formatTime(f.departure?.scheduled);
+        const arrSched = formatTime(f.arrival?.scheduled);
+        const date = f.flight_date || '—';
+        const status = f.flight_status || 'unknown';
+        return `
+          <tr>
+            <td>
+              <div class="flight-num">${flightNum}</div>
+              <div class="airline">${airline}</div>
+            </td>
+            <td><span class="time">${depSched}</span></td>
+            <td><span class="time">${arrSched}</span></td>
+            <td>${date}</td>
+            <td><span class="status-badge status-${status}">${status}</span></td>
+          </tr>`;
+      }).join('');
+    }
+
+    resultsWrapper.style.display = 'block';
+  }
+
+  function formatTime(isoString) {
+    if (!isoString) return '—';
+    const d = new Date(isoString);
+    if (isNaN(d)) return isoString;
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function setLoading(on) {
+    btn.disabled = on;
+    btn.textContent = on ? 'Searching…' : 'Search Flights';
+    spinner.style.display = on ? 'block' : 'none';
+  }
+
+  function showError(msg) { errorBox.textContent = msg; errorBox.style.display = 'block'; }
+  function hideError() { errorBox.style.display = 'none'; }
+</script>
+
+</body>
+</html>
