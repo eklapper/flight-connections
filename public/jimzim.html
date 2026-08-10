@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Random Jim Zim Video</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 16px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      margin-top: 8px;
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+
+    header a {
+      display: inline-block;
+      margin-top: 12px;
+      color: #60a5fa;
+      font-size: 0.8rem;
+      text-decoration: none;
+    }
+
+    header a:hover { text-decoration: underline; }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 800px;
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%; /* 16:9 */
+      background: #0f172a;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .video-title {
+      margin-top: 16px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      text-align: center;
+      min-height: 1.4em;
+    }
+
+    .video-topic {
+      display: inline-block;
+      margin-top: 6px;
+      background: #1e3a5f;
+      color: #93c5fd;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 3px 12px;
+    }
+
+    .video-title-wrap { text-align: center; }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 22px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    button:hover { background: #2563eb; }
+
+    a.watch-link {
+      display: inline-flex;
+      align-items: center;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 22px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+
+    a.watch-link:hover { background: #263347; }
+
+    .status {
+      color: #94a3b8;
+      font-size: 0.85rem;
+      text-align: center;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎬 Random Jim Zim Video</h1>
+  <p>Cruise ships, model trains, and dogs — one click away.</p>
+  <a href="/">← Back to Flight Connections</a>
+</header>
+
+<div class="card">
+  <div class="video-wrapper">
+    <iframe
+      id="player"
+      src=""
+      title="Jim Zim video"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen>
+    </iframe>
+  </div>
+
+  <div class="video-title-wrap">
+    <div class="video-title" id="videoTitle"></div>
+    <span class="video-topic" id="videoTopic"></span>
+  </div>
+
+  <div class="controls">
+    <button id="randomBtn">🎲 Another Random Video</button>
+    <a class="watch-link" id="watchLink" href="#" target="_blank" rel="noopener">Watch on YouTube ↗</a>
+  </div>
+  <div class="status" id="statusText"></div>
+</div>
+
+<script>
+  // Curated list of real videos from Jim Zim's YouTube channel
+  // (youtube.com/channel/UC_ZBydTsOcj2v1iRvtwcPWQ) — cruise ships,
+  // G-scale model trains, and dogs are his three main topics.
+  const VIDEOS = [
+    { id: 'PCKjd_Qlz0Y', title: "Jim Zim's Full Cruise Review of Norwegian Bliss", topic: 'Cruise Ships' },
+    { id: 'uG8kPgiX12A', title: 'What I Love About American Cruise Lines', topic: 'Cruise Ships' },
+    { id: '6kZRWSH-clE', title: "Why I'm So Excited About The Haven on Norwegian Escape", topic: 'Cruise Ships' },
+    { id: 'fpKpjgyfM6k', title: 'Jim Zim Trains: Racing Thomas & Friends G-Scale Model Trains', topic: 'Model Trains' },
+    { id: 'L3ZfXfqotzk', title: "Jim Zim's Favorite G Scale Model Trains", topic: 'Model Trains' },
+    { id: 'tYzGUx3Psjo', title: 'Model Trains Around The Christmas Tree — 10 Years of Christmas Train Videos', topic: 'Model Trains' },
+    { id: 't-koz3KSkqE', title: "Jim Zim's Model Trains - Behind The Scenes", topic: 'Model Trains' },
+    { id: '6YkGtIh8W54', title: 'Big Model Trains Around The Christmas Tree And Throughout The House', topic: 'Model Trains' },
+    { id: '29gfKHLLJrs', title: 'Jim Zim Tells Really Bad Train Jokes For Kids', topic: 'Model Trains' },
+    { id: 'KbHErFoqB8E', title: 'Cocker Spaniel Grooming - Part 6 of 7', topic: 'Dogs' },
+    { id: 'EV1VB90ylSE', title: "Jim Zim's 2024 Year In Review", topic: 'Dogs & Life' },
+    { id: 'lWxe0SrYeb0', title: 'More Dumb Jokes For Smart Kids from Jim Zim', topic: 'Fun' },
+  ];
+
+  const player = document.getElementById('player');
+  const videoTitle = document.getElementById('videoTitle');
+  const videoTopic = document.getElementById('videoTopic');
+  const randomBtn = document.getElementById('randomBtn');
+  const watchLink = document.getElementById('watchLink');
+  const statusText = document.getElementById('statusText');
+
+  let lastId = null;
+
+  function pickRandom() {
+    if (VIDEOS.length === 1) return VIDEOS[0];
+    let choice;
+    do {
+      choice = VIDEOS[Math.floor(Math.random() * VIDEOS.length)];
+    } while (choice.id === lastId);
+    return choice;
+  }
+
+  function playRandomVideo() {
+    const video = pickRandom();
+    lastId = video.id;
+
+    player.src = `https://www.youtube.com/embed/${video.id}?autoplay=1&rel=0`;
+    videoTitle.textContent = video.title;
+    videoTopic.textContent = video.topic;
+    watchLink.href = `https://www.youtube.com/watch?v=${video.id}`;
+    statusText.textContent = `Picked from ${VIDEOS.length} Jim Zim videos.`;
+  }
+
+  randomBtn.addEventListener('click', playRandomVideo);
+
+  playRandomVideo();
+</script>
+
+</body>
+</html>
